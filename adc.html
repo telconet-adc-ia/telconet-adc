@@ -743,10 +743,17 @@ const PROY_BACKLOG = [
   {nombre:'Migrar cajas MPLS a preconectorizada', pend:1040, capDia:2},
   {nombre:'Construir reflejos para migración a OLT 620', pend:220, capDia:2},
   {nombre:'Inventariar/regularizar hilos en nodo para migrar a OLT 620', pend:51, capDia:1/10},
-  {nombre:'Cajas nuevas a construir', total:459, real:179, capDia:5}, // 134 hasta oct + 45 en nov (migración UM a preconectorizada),
+  // avanceMes: cajas construidas por mes. Para registrar un mes nuevo, agregar una línea {mes:'Dic', n:XX}
+  {nombre:'Cajas nuevas a construir', total:459, capDia:5, avanceMes:[
+    {mes:'Hasta oct', n:134},
+    {mes:'Nov', n:45},   // migración UM a preconectorizada
+  ]},
   {nombre:'Mangas', total:6, real:6, capDia:1},
   {nombre:'ODF', total:2, real:2, capDia:1},
-].map(b=>b.total!=null?{...b,pend:Math.max(0,b.total-b.real)}:b);
+].map(b=>{
+  if(b.avanceMes) b={...b, real:b.avanceMes.reduce((a,m)=>a+m.n,0)};
+  return b.total!=null?{...b,pend:Math.max(0,b.total-b.real)}:b;
+});
 
 // Trabajo regular diario: promedio real últimos 3 meses (Mar-Abr-May 2026) ÷ 22 días hábiles/mes
 const PROY_REGULAR = [
@@ -888,6 +895,11 @@ function renderProyeccion(){
             <div style="width:70px;height:6px;background:rgba(0,0,0,0.08);border-radius:3px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${col}"></div></div>
             <span style="font-size:11px;color:${col};font-weight:600;white-space:nowrap">${b.real.toLocaleString()}/${b.total.toLocaleString()} &middot; ${pct}%</span>
           </div>`;
+          if(b.avanceMes&&b.avanceMes.length){
+            const ult=b.avanceMes.length-1;
+            avance+=`<div style="margin-top:4px;display:flex;gap:4px;justify-content:center;flex-wrap:wrap">${b.avanceMes.map((m,i)=>
+              `<span style="font-size:10px;padding:1px 6px;border-radius:8px;white-space:nowrap;${i===ult?'background:rgba(22,163,74,0.12);color:#16a34a;font-weight:700':'background:rgba(0,0,0,0.05);color:var(--text3)'}">${m.mes}: ${i>0?'+':''}${m.n.toLocaleString()}</span>`).join('')}</div>`;
+          }
         }
         const completo=b.total!=null&&b.pend===0;
         return`
