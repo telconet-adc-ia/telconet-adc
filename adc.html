@@ -743,7 +743,7 @@ const PROY_BACKLOG = [
   {nombre:'Migrar cajas MPLS a preconectorizada', pend:1040, capDia:2},
   {nombre:'Construir reflejos para migración a OLT 620', pend:220, capDia:2},
   {nombre:'Inventariar/regularizar hilos en nodo para migrar a OLT 620', pend:51, capDia:1/10},
-  {nombre:'Cajas nuevas a construir', total:459, real:134, capDia:5},
+  {nombre:'Cajas nuevas a construir', total:459, real:179, capDia:5}, // 134 hasta oct + 45 en nov (migración UM a preconectorizada),
   {nombre:'Mangas', total:6, real:6, capDia:1},
   {nombre:'ODF', total:2, real:2, capDia:1},
 ].map(b=>b.total!=null?{...b,pend:Math.max(0,b.total-b.real)}:b);
